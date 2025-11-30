@@ -1,0 +1,73 @@
+Multiplayer Coin Collector (Test Submission)
+
+This is a raw TCP implementation of a multiplayer authoritative server in C++, designed to simulate high-latency conditions (200ms) while maintaining smooth rendering via entity interpolation.
+
+Prerequisites
+- OS: Linux or MacOS (Tested on Ubuntu 20.04)
+- Compiler: g++ (C++11 standard)
+- Library: SFML 2.5+ (libsfml-dev)
+
+
+
+Quick Start
+
+Build:
+
+make
+
+
+Run Server:
+
+./server
+
+
+Run Clients (Open 2 separate terminals):
+
+./client 127.0.0.1
+./client 127.0.0.1
+
+
+Controls
+
+WASD to move.
+
+Goal: Collect the yellow coin.
+
+Design & Assumptions (The "Why")
+
+Since the goal was to simulate ~4-5 hours of work, I prioritized core mechanics over robust error handling.
+
+Latency Simulation:
+
+Instead of using external tools like Clumsy/start, I simulated latency directly in the client application layer.
+
+Logic: Inputs are held in a std::deque for 100ms before sending. Received packets are held for 100ms before processing. Total RTT = ~200ms.
+
+Interpolation Strategy:
+
+The client renders the game state ~150ms in the past (INTERP_DELAY_MS).
+
+It takes two snapshots from the history buffer and linearly interpolates (Lerp) between them.
+
+Trade-off: This adds input lag (movement feels "heavy") but ensures other players don't teleport around the screen, even with bad ping.
+
+Server Authority:
+
+The server is the single source of truth.
+
+Clients send Inputs (I want to move Left), not Positions (I am at x:50).
+
+This prevents speed hacking. The server validates map boundaries and collisions.
+
+Networking Model:
+
+Uses blocking/non-blocking BSD sockets.
+
+Limitation: The server loop uses a simple usleep to cap tick rate. In a production environment, I would use a more robust delta-time accumulator or epoll/select for handling sockets to prevent CPU spinning.
+
+Coin Logic:
+
+Coins are purely server-side. The client just draws a yellow circle where the server says the coin is.
+
+
+NOTE: Used AI tools and stackoverflow for getting used to chrono and understanding rendering of the window. Socket programming snippets were used from the assignments which i had completed during my course works as mentioned in the resume.
